@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glump - AI Prompt Studio</title>
+  <!-- Local Glyphicons Stylesheet -->
+  <link rel="stylesheet" href="glyphicons.css">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Main App Wrapper (Classic Desktop Window) -->
+  <div id="glump-app">
+    
+    <!-- Top Navigation Header -->
+    <header class="app-header">
+      <div class="brand-section">
+        <h1 class="brand-logo">
+          Glump
+        </h1>
+      </div>
+      
+      <div class="header-actions">
+        <button id="header-settings-btn" class="btn btn-default" title="Configure App & Gemini AI">
+          <i class="glyphicon glyphicon-cog"></i> Settings
+        </button>
+        <button id="header-about-btn" class="btn btn-default" title="About Glump">
+          <i class="glyphicon glyphicon-info-sign"></i> About
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Explorer Split Window -->
+    <div class="main-container">
+      
+      <!-- Left Sidebar Pane -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <span>Prompt Library</span>
+          <i class="glyphicon glyphicon-folder-open"></i>
+        </div>
+        
+        <!-- Classic Capsule Search Bar -->
+        <div class="search-container">
+          <input type="text" id="search-box" class="search-input" placeholder="Search prompts...">
+        </div>
+        
+        <div class="sidebar-scrollable">
+          <!-- Categories Filter Block -->
+          <div class="category-group" id="categories-filter-group">
+            <span class="category-group-title">Categories</span>
+            <button class="sidebar-btn active" data-category="all">
+              <span><i class="glyphicon glyphicon-star"></i> All Prompts</span>
+              <span class="badge" id="badge-all">0</span>
+            </button>
+            <button class="sidebar-btn" data-category="Coding">
+              <span><i class="glyphicon glyphicon-console"></i> Coding</span>
+              <span class="badge" id="badge-coding">0</span>
+            </button>
+            <button class="sidebar-btn" data-category="Writing">
+              <span><i class="glyphicon glyphicon-pencil"></i> Writing</span>
+              <span class="badge" id="badge-writing">0</span>
+            </button>
+            <button class="sidebar-btn" data-category="Marketing">
+              <span><i class="glyphicon glyphicon-bullhorn"></i> Marketing</span>
+              <span class="badge" id="badge-marketing">0</span>
+            </button>
+            <button class="sidebar-btn" data-category="Chatbots">
+              <span><i class="glyphicon glyphicon-comment"></i> Chatbots</span>
+              <span class="badge" id="badge-chatbots">0</span>
+            </button>
+            <button class="sidebar-btn" data-category="General">
+              <span><i class="glyphicon glyphicon-tag"></i> General</span>
+              <span class="badge" id="badge-general">0</span>
+            </button>
+          </div>
+          
+          <div class="sidebar-separator"></div>
+          
+          <!-- Library Prompt List -->
+          <div class="category-group">
+            <span class="category-group-title">Saved Prompts</span>
+            <div id="prompts-list-container" class="prompt-list">
+              <!-- Dynamically populated prompt list items -->
+            </div>
+          </div>
+        </div>
+        
+        <!-- Sidebar Footer Action -->
+        <div class="sidebar-footer">
+          <button id="add-prompt-btn" class="btn btn-default" style="width: 100%;">
+            <i class="glyphicon glyphicon-plus-sign" style="color: #27ae60;"></i> Create New Prompt
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Active Workspace Pane -->
+      <main class="workspace" id="active-workspace">
+        
+        <!-- Displayed when no prompt is selected -->
+        <!-- Displayed when no prompt is selected -->
+        <div id="workspace-empty-state" class="workspace-empty">
+          <i class="glyphicon glyphicon-th-list"></i>
+          <h3>Welcome to Glump Prompt Studio</h3>
+          <p>Select a prompt from the sidebar or click <strong>Create New Prompt</strong> to start building, testing, and generating. Open <strong>Settings &amp; AI Builder</strong> to configure Gemini!</p>
+        </div>
+        
+        <!-- Prompt Workspace Details (Shown only when prompt is active) -->
+        <div id="workspace-active-content" style="display: none; flex: 1; flex-direction: column; overflow: hidden;">
+          
+          <!-- Workspace Header Metadata Panel -->
+          <div class="workspace-header">
+            <div class="workspace-title-row">
+              <div class="workspace-title-section">
+                <div class="workspace-title-icon" id="prompt-display-icon">
+                  <i class="glyphicon glyphicon-file"></i>
+                </div>
+                <div>
+                  <h2 class="workspace-title" id="prompt-display-title">Prompt Title</h2>
+                  <div class="workspace-tags" id="prompt-display-tags">
+                    <!-- Dynamic tag pills -->
+                  </div>
+                </div>
+              </div>
+              
+              <div class="workspace-actions">
+                <button id="workspace-copy-btn" class="btn btn-primary" title="Copy Prompt to Clipboard">
+                  <i class="glyphicon glyphicon-share"></i> Copy Prompt
+                </button>
+                <button id="workspace-refine-btn" class="btn btn-blue" title="Ask Gemini to Refine/Edit this Prompt">
+                  <i class="glyphicon glyphicon-flash"></i> AI Refine
+                </button>
+                <button id="workspace-delete-btn" class="btn btn-danger" title="Delete Prompt">
+                  <i class="glyphicon glyphicon-trash"></i> Delete
+                </button>
+              </div>
+            </div>
+            
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
+              <p class="workspace-desc" id="prompt-display-desc">Prompt description goes here...</p>
+              <span class="workspace-meta-tag" id="prompt-display-category">General</span>
+            </div>
+          </div>
+          
+          <!-- Workspace Tab Bar -->
+          <div class="tab-container">
+            <button class="tab-btn active" id="tab-btn-playground" data-tab="playground">
+              <i class="glyphicon glyphicon-play"></i> View &amp; Playground
+            </button>
+            <button class="tab-btn" id="tab-btn-editor" data-tab="editor">
+              <i class="glyphicon glyphicon-edit"></i> Edit Template
+            </button>
+          </div>
+
+          <!-- Tab Pane A: Playground and Compile View -->
+          <div class="tab-panel active" id="panel-playground">
+            <div class="playground-split">
+              
+              <!-- Left Sidebar: Dynamically parsed variables input form -->
+              <div class="playground-variables-panel">
+                <div class="panel-title-bar">
+                  <span>Variables &amp; Fields</span>
+                  <i class="glyphicon glyphicon-adjust"></i>
+                </div>
+                <div class="panel-scrollable">
+                  <div id="variables-form-container" class="variables-list">
+                    <!-- Dynamic variable text areas and input fields are injected here -->
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Right Box: Dark Terminal compiled output preview -->
+              <div class="playground-preview-panel">
+                <div class="panel-title-bar dark">
+                  <span>Prompt Preview</span>
+                  <i class="glyphicon glyphicon-console" style="color: #2ecc71;"></i>
+                </div>
+                <div class="compiled-preview-area">
+                  <!-- System Prompt segment (Optional) -->
+                  <div id="system-prompt-preview-block" style="display: none;">
+                    <div class="system-prompt-label-block">
+                      <i class="glyphicon glyphicon-lock"></i> System Prompt Behavior:
+                    </div>
+                    <div class="system-prompt-box-mini" id="system-prompt-display-text"></div>
+                  </div>
+                  
+                  <!-- Main Prompt text box -->
+                  <textarea id="compiled-prompt-textarea" class="compiled-text-box" readonly placeholder="Fill variables on the left to build the dynamic prompt..."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab Pane B: Form Template Editor -->
+          <div class="tab-panel" id="panel-editor">
+            <div class="editor-panel">
+              <form id="prompt-editor-form" onsubmit="event.preventDefault();">
+                <div class="form-grid">
+                  
+                  <!-- Title Input -->
+                  <div class="form-group">
+                    <label class="form-label" for="edit-title"><i class="glyphicon glyphicon-font"></i> Title</label>
+                    <input type="text" id="edit-title" class="form-input" required placeholder="e.g. SQL Query Builder">
+                  </div>
+                  
+                  <!-- Category Dropdown -->
+                  <div class="form-group">
+                    <label class="form-label" for="edit-category"><i class="glyphicon glyphicon-tag"></i> Category</label>
+                    <select id="edit-category" class="form-select">
+                      <option value="General">General</option>
+                      <option value="Coding">Coding</option>
+                      <option value="Writing">Writing</option>
+                      <option value="Marketing">Marketing</option>
+                      <option value="Chatbots">Chatbots</option>
+                    </select>
+                  </div>
+
+                  <!-- Bootstrap Icon Selector -->
+                  <div class="form-group">
+                    <label class="form-label" for="edit-icon"><i class="glyphicon glyphicon-picture"></i> Icon Style</label>
+                    <select id="edit-icon" class="form-select">
+                      <option value="glyphicon-file">Document (Default)</option>
+                      <option value="glyphicon-console">Coding Slash</option>
+                      <option value="glyphicon-pencil">Pencil Writer</option>
+                      <option value="glyphicon-bullhorn">Megaphone Marketing</option>
+                      <option value="glyphicon-comment">Chat Bubble</option>
+                      <option value="glyphicon-hdd">Database &amp; SQL</option>
+                      <option value="glyphicon-globe">Translator</option>
+                      <option value="glyphicon-flash">AI Wand</option>
+                      <option value="glyphicon-stats">Analytics Chart</option>
+                      <option value="glyphicon-tag">Tag Hash</option>
+                    </select>
+                  </div>
+
+                  <!-- Tags (Comma separated) -->
+                  <div class="form-group">
+                    <label class="form-label" for="edit-tags"><i class="glyphicon glyphicon-tags"></i> Tags (Comma-separated)</label>
+                    <input type="text" id="edit-tags" class="form-input" placeholder="e.g. database, sqlite, backend">
+                  </div>
+
+                  <!-- Description -->
+                  <div class="form-group full-width">
+                    <label class="form-label" for="edit-desc"><i class="glyphicon glyphicon-align-left"></i> Brief Description</label>
+                    <input type="text" id="edit-desc" class="form-input" placeholder="e.g. Crafts relational database queries using system instructions...">
+                  </div>
+
+                  <!-- Optional System Prompt Instructions -->
+                  <div class="form-group full-width">
+                    <label class="form-label" for="edit-system-prompt"><i class="glyphicon glyphicon-lock"></i> System Prompt (Behavior Instructions)</label>
+                    <textarea id="edit-system-prompt" class="form-textarea code-font" placeholder="e.g. You are a Senior SQLite architect. Respond ONLY in valid SQL queries without markdown code blocks..."></textarea>
+                  </div>
+
+                  <!-- Main Prompt Template (With variables) -->
+                  <div class="form-group full-width">
+                    <label class="form-label" style="justify-content: space-between;" for="edit-template">
+                      <span><i class="glyphicon glyphicon-file"></i> Prompt Template (Use <code style="font-family:var(--font-mono); font-size: 11px;">{{var_name}}</code> for inputs)</span>
+                      <span style="font-weight: normal; font-size: 10px; color: #7f8c8d;">Variables will automatically generate fields in the playground!</span>
+                    </label>
+                    <textarea id="edit-template" class="form-textarea code-font" required placeholder="Write your prompt. E.g: Please write a SQL query to fetch all records from table {{table_name}} where {{condition_column}} is equal to '{{value}}'..."></textarea>
+                  </div>
+                </div>
+
+                <div class="editor-footer">
+                  <button type="button" id="edit-cancel-btn" class="btn btn-default">
+                    <i class="glyphicon glyphicon-remove-sign"></i> Cancel
+                  </button>
+                  <button type="submit" id="edit-save-btn" class="btn btn-primary">
+                    <i class="glyphicon glyphicon-ok-sign"></i> Save Changes
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- MODAL: Settings -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-window large">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="glyphicon glyphicon-cog"></i> Settings</h3>
+        <button class="modal-close-btn" data-close-modal="settings-modal">
+          <i class="glyphicon glyphicon-remove"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body" style="padding: 0;">
+        <div class="modal-tab-layout">
+          
+          <!-- Left Control Panel Sidebar -->
+          <div class="modal-tab-sidebar">
+            <button class="modal-tab-btn active" data-settings-tab="tab-gemini-builder">
+              <i class="glyphicon glyphicon-flash"></i> AI Prompt Builder
+            </button>
+            <button class="modal-tab-btn" data-settings-tab="tab-api-key">
+              <i class="glyphicon glyphicon-lock"></i> API Settings
+            </button>
+            <button class="modal-tab-btn" data-settings-tab="tab-data">
+              <i class="glyphicon glyphicon-hdd"></i> Library Data
+            </button>
+          </div>
+          
+          <!-- Right Control Panel Viewports -->
+          <div class="modal-tab-content">
+            
+            <!-- Sub-Tab A: AI Prompt Builder -->
+            <div class="settings-tab-pane active" id="tab-gemini-builder">
+              <h4 style="font-weight: 700; color: #2c3e50; font-size: 14px;"><i class="glyphicon glyphicon-flash"></i> Generate Prompts with Gemini AI</h4>
+              <p class="builder-description">
+                Enter a natural language request explaining what kind of prompt you need. Gemini will formulate a highly structured template complete with dynamic variable slots, tags, category recommendations, and icons.
+              </p>
+              <div class="info-note" style="margin: 0 0 10px 0; padding: 6px 10px; width: 100%;">
+                <i class="glyphicon glyphicon-info-sign"></i> Needs API Key configured in the next tab
+              </div>
+              
+              <div class="builder-prompt-area">
+                <textarea id="ai-builder-input" class="form-textarea" style="min-height: 80px;" placeholder="e.g. A prompt that converts blog posts into conversational LinkedIn outlines with variables for topic and tone..."></textarea>
+                
+                <div style="display: flex; align-items: center; justify-content: flex-end; margin-top: 5px;">
+                  <button id="ai-builder-generate-btn" class="btn btn-primary">
+                    <span id="ai-builder-btn-content"><i class="glyphicon glyphicon-flash"></i> Generate Prompt Template</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Loader for prompt generator -->
+              <div id="ai-builder-loading" style="display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; gap: 8px;">
+                <div class="spinner dark"></div>
+                <span style="font-size: 11px; font-weight: 700; color: #34495e;">Consulting AI Prompt Engineer...</span>
+              </div>
+
+              <!-- Card Preview of generated output -->
+              <div id="ai-builder-preview-wrapper" style="display: none; margin-top: 10px;">
+                <div class="builder-result-header">Generated Prompt Blueprint</div>
+                <div class="builder-result-preview">
+                  <div style="display:flex; justify-content: space-between; font-weight: 700; font-size: 12px; margin-bottom: 5px;" id="ai-builder-preview-title">
+                    Title Placeholder
+                  </div>
+                  <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;" id="ai-builder-preview-desc">
+                    Description Placeholder
+                  </div>
+                  <div style="font-size: 11px; font-family: var(--font-mono); white-space: pre-wrap; background-color:#f1f2f6; padding: 6px; border-radius:3px; max-height:80px; overflow-y:auto;" id="ai-builder-preview-template">
+                    Template preview...
+                  </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
+                  <button id="ai-builder-accept-btn" class="btn btn-primary btn-mini">
+                    <i class="glyphicon glyphicon-plus"></i> Accept &amp; Import to Library
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-Tab B: API Configuration -->
+            <div class="settings-tab-pane" id="tab-api-key">
+              <h4 style="font-weight: 700; color: #2c3e50; font-size: 14px;"><i class="glyphicon glyphicon-lock"></i> Gemini AI Studio Key</h4>
+              <p class="builder-description">
+                Input your Google AI Studio API Key to unlock prompt generation and refinement functions. Your key is stored 100% securely inside your browser's local sandbox storage.
+              </p>
+              
+              <div class="form-group" style="margin-top: 5px;">
+                <label class="form-label" for="settings-api-key">Gemini API Key</label>
+                <div style="display: flex; gap: 6px;">
+                  <input type="password" id="settings-api-key" class="form-input" placeholder="AIzaSy...">
+                  <button id="toggle-key-visibility-btn" class="btn btn-default" style="padding: 0 10px;" title="Show/Hide Key">
+                    <i class="glyphicon glyphicon-eye-open" id="key-visibility-icon"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px;">
+                <div class="form-group">
+                  <label class="form-label" for="settings-gemini-model">Preferred Engine Model</label>
+                  <select id="settings-gemini-model" class="form-select">
+                    <option value="gemini-1.5-flash">Gemini 1.5 Flash (Recommended - Fastest)</option>
+                    <option value="gemini-1.5-pro">Gemini 1.5 Pro (Extremely Thorough)</option>
+                    <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                  </select>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end;">
+                  <button id="test-connection-btn" class="btn btn-default">
+                    <i class="glyphicon glyphicon-signal"></i> Test Connectivity
+                  </button>
+                </div>
+              </div>
+
+              <!-- Connection Status Banner -->
+              <div id="test-status-banner" style="display: none; align-items: center; gap: 8px; border-radius: 4px; padding: 6px 10px; font-size: 11px; font-weight: 700; margin-top: 10px;">
+                <span class="status-pill" id="test-status-pill"></span>
+                <span id="test-status-text">Testing connection...</span>
+              </div>
+            </div>
+
+            <!-- Sub-Tab C: Data Manager -->
+            <div class="settings-tab-pane" id="tab-data">
+              <h4 style="font-weight: 700; color: #2c3e50; font-size: 14px;"><i class="glyphicon glyphicon-hdd"></i> Data Export &amp; Sandbox Reset</h4>
+              <p class="builder-description">
+                Backup your prompt templates locally as standard JSON files, reload existing backups, or clear the storage playground back to standard dummy states.
+              </p>
+              
+              <div style="display:flex; flex-direction: column; gap: 10px; margin-top: 8px;">
+                <div style="display: flex; gap: 8px;">
+                  <button id="data-export-btn" class="btn btn-default" style="flex: 1;">
+                    <i class="glyphicon glyphicon-download-alt"></i> Export Prompts JSON
+                  </button>
+                  
+                  <label class="btn btn-default" style="flex: 1; margin: 0; display: inline-flex; height: 28px;">
+                    <i class="glyphicon glyphicon-upload" style="margin-right: 6px;"></i> Import Prompts JSON
+                    <input type="file" id="data-import-input" accept=".json" style="display: none;">
+                  </label>
+                </div>
+                
+                <button id="data-reset-btn" class="btn btn-danger" style="width: 100%;">
+                  <i class="glyphicon glyphicon-refresh"></i> Reset Prompt Library to Default
+                </button>
+              </div>
+              
+              <div class="warning-note" style="margin-top: 12px;">
+                <i class="glyphicon glyphicon-exclamation-sign"></i> Resetting the library will overwrite any local edits. Export your collection first to prevent losing data.
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn btn-default" data-close-modal="settings-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AI Prompt Refiner (Magic Wand Sidebar popover) -->
+  <div id="refine-modal" class="modal-overlay">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="glyphicon glyphicon-flash"></i> AI Refine Assistant</h3>
+        <button class="modal-close-btn" data-close-modal="refine-modal">
+          <i class="glyphicon glyphicon-remove"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <p class="builder-description">
+          Ask Gemini to edit or refine the current prompt template. Explain the change you want in plain words (e.g. "make the tone friendlier", "add an target_language input variable").
+        </p>
+        
+        <div class="form-group">
+          <label class="form-label" for="ai-refine-instructions"><i class="glyphicon glyphicon-comment"></i> Modification Requests</label>
+          <textarea id="ai-refine-instructions" class="form-textarea" placeholder="e.g. Add a variable for 'word_count' and ask the AI to wrap its final output in markdown bullet points..."></textarea>
+        </div>
+
+        <div id="ai-refine-loading" style="display: none; flex-direction: column; align-items: center; justify-content: center; padding: 15px; gap: 8px;">
+          <div class="spinner dark"></div>
+          <span style="font-size: 11px; font-weight: 700; color: #34495e;">Recasting prompt elements...</span>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn btn-default" data-close-modal="refine-modal">Cancel</button>
+        <button id="ai-refine-submit-btn" class="btn btn-primary">
+          <i class="glyphicon glyphicon-flash"></i> Apply Refinement
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: About Dialog Card -->
+  <div id="about-modal" class="modal-overlay">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="glyphicon glyphicon-info-sign"></i> About Glump</h3>
+        <button class="modal-close-btn" data-close-modal="about-modal">
+          <i class="glyphicon glyphicon-remove"></i>
+        </button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="about-info-area">
+          <h4 class="about-title" style="margin-bottom: 8px;">Glump Prompt Studio</h4>
+          
+          <div class="about-credits">
+            <p>Glump is a local-first management console and playground for dynamic AI prompt engineering templates.</p>
+            
+            <div class="about-credits-divider"></div>
+            
+            <p>Created and maintained by <strong>RiffPointer</strong>.</p>
+            <p>Source Code &amp; Project Repository:</p>
+            <p style="margin-top: 4px;"><a href="https://github.com/riffpointer/glump" target="_blank"><i class="glyphicon glyphicon-globe"></i> github.com/riffpointer/glump</a></p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn btn-default" data-close-modal="about-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JQUERY UI STYLE ALERT DIALOG -->
+  <div id="jquery-alert-dialog" class="modal-overlay" style="z-index: 1000;">
+    <div class="modal-window" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="jquery-alert-title"><i class="glyphicon glyphicon-warning-sign" style="color: #f39c12;"></i> Alert</h3>
+        <button class="modal-close-btn" id="jquery-alert-close-x">
+          <i class="glyphicon glyphicon-remove"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 20px 15px; display: flex; align-items: flex-start; gap: 12px;">
+        <i class="glyphicon glyphicon-info-sign" style="font-size: 24px; color: #3498db; flex-shrink: 0;"></i>
+        <p id="jquery-alert-message" style="font-size: 12px; line-height: 1.4; color: #333; margin-top: 2px;">Alert message goes here.</p>
+      </div>
+      <div class="modal-footer" style="padding: 8px 12px;">
+        <button id="jquery-alert-ok-btn" class="btn btn-primary" style="min-width: 70px;">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JQUERY UI STYLE CONFIRM DIALOG -->
+  <div id="jquery-confirm-dialog" class="modal-overlay" style="z-index: 1000;">
+    <div class="modal-window" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="jquery-confirm-title"><i class="glyphicon glyphicon-question-sign" style="color: #3498db;"></i> Confirm</h3>
+        <button class="modal-close-btn" id="jquery-confirm-close-x">
+          <i class="glyphicon glyphicon-remove"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="padding: 20px 15px; display: flex; align-items: flex-start; gap: 12px;">
+        <i class="glyphicon glyphicon-question-sign" style="font-size: 24px; color: #3498db; flex-shrink: 0;"></i>
+        <p id="jquery-confirm-message" style="font-size: 12px; line-height: 1.4; color: #333; margin-top: 2px;">Are you sure you want to proceed?</p>
+      </div>
+      <div class="modal-footer" style="padding: 8px 12px;">
+        <button id="jquery-confirm-cancel-btn" class="btn btn-default" style="min-width: 70px;">Cancel</button>
+        <button id="jquery-confirm-ok-btn" class="btn btn-primary" style="min-width: 70px;">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Execution logic -->
+  <script src="app.js"></script>
+</body>
+</html>
